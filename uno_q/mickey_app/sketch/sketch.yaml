@@ -1,0 +1,11 @@
+profiles:
+  default:
+    fqbn: arduino:zephyr:unoq
+    platforms:
+      - platform: arduino:zephyr
+    libraries:
+      - Adafruit ILI9341 (1.7.0)
+      - Adafruit GFX Library (1.13.0)
+      - dependency: Adafruit BusIO (1.17.4)
+
+default_profile: default

@@ -1,0 +1,5 @@
+# Mickey: the face on the 3.2" touch shield (sketch) + the learner on Linux (python)
+name: mickey
+icon: 🙂
+ports: [8770]
+bricks: []

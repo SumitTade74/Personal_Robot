@@ -38,3 +38,32 @@ $CLI upload  -b arduino:zephyr:unoq -p /dev/cu.usbmodem<...> uno_q/touch_calibra
 ```
 
 `Monitor.println(...)` output from a sketch appears on the Mac's `/dev/cu.usbmodem...` serial port.
+
+## mickey_app: the face + the learner (App Lab app)
+
+- `sketch/` draws Mickey's face on the shield (~24 fps) and reports touches: a short tap, or a hold of ~1 s.
+- `python/` runs on Linux: something happens (greet / poke / bored), `brain.py` picks a mood, the face shows it.
+  Tap within 5 s = like, hold = no. Learning is saved in `data/brain.json` inside the app folder (counts only).
+- The board's clock is UTC; set `MICKEY_TZ` if your time zone is not the default in `main.py`.
+
+Copy to the board and start (no rsync on the board):
+
+    cd uno_q/mickey_app
+    tar cf - --exclude data --exclude __pycache__ . | ssh arduino@shakespeare.local 'mkdir -p ArduinoApps/mickey && tar xf - -C ArduinoApps/mickey'
+    ssh arduino@shakespeare.local 'arduino-app-cli app start user:mickey'
+
+`python/brain.py` is a copy of the repo's `brain.py`; keep them the same.
+
+Set it to start at power-on: `ssh arduino@shakespeare.local 'arduino-app-cli properties set default user:mickey'`.
+
+**Voice (Mac):** the app listens on port 8770 for the Mac's voice client (`mac-assistant`'s `mickey.sh`), which sends
+moods and "talking" and gets your taps back. It needs the token from `data/link_token`, created on first start.
+Copy it without printing it:
+
+    ssh arduino@shakespeare.local 'cat ~/ArduinoApps/mickey/data/link_token' > ~/.config/mac-assistant/mickey_link_token
+    chmod 600 ~/.config/mac-assistant/mickey_link_token
+
+While the Mac is chatting, Mickey's own reactions (and the lesson) pause for 20 s.
+
+`bench/` is the pixel-push speed test: the Zephyr SPI driver manages ~3 Mbit/s; writing the SPI2 registers directly
+sends a full frame in 32.5 ms (40 MHz).
